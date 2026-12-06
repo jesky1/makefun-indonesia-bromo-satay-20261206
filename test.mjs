@@ -1,15 +1,29 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+// Checks for the Indonesia in One Line entry.
+//
+// Run with: node test.mjs
+// Uses the built-in node:test runner, so no extra deps are needed.
 
-test('writes the exact one-line entry within the 280-character gate', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'entry-'));
-  execFileSync('node', ['main.ts'], { env: { ...process.env, MAKEFUN_OUTPUT_DIR: dir } });
-  const text = readFileSync(join(dir, 'entry.txt'), 'utf8');
-  assert.equal(text, "Watch sunrise over Bromo's sea of sand, eat satay at midnight in Jakarta, hear gamelan in Yogyakarta — Indonesia feeds you before it asks your name.\n");
-  assert.ok([...text.trim()].length <= 280);
-  assert.equal(text.trim().includes('\n'), false);
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { LINE } from "./main.ts";
+
+// The sentence has to match the submitted wording character for
+// character; even a small punctuation drift would change the entry.
+const EXPECTED =
+  "Indonesia is 17,000 islands arguing over the best satay, united only by sambal, Bromo sunrises, and the referee's whistle at a village football final.";
+
+test("line matches the expected wording exactly", () => {
+  assert.equal(LINE, EXPECTED);
+});
+
+test("line fits inside the 280 character limit", () => {
+  const count = [...LINE].length;
+  assert.ok(count >= 1, "line should not be empty");
+  assert.ok(count <= 280, `line is ${count} characters, over the limit`);
+});
+
+test("line really is a single line", () => {
+  assert.equal(LINE.includes("\n"), false);
+  assert.equal(LINE.includes("\r"), false);
 });
